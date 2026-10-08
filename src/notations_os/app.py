@@ -4,7 +4,6 @@ import argparse
 import hmac
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
-import os
 from pathlib import Path
 import secrets
 import sys
@@ -13,6 +12,7 @@ from urllib.parse import urlsplit
 
 from .control import Controller
 from .peer import StdioPeer, parse
+from .state import StateLock
 
 STATIC = Path(__file__).parent / "static"
 
@@ -68,7 +68,7 @@ def create_demo(destination):
     return path
 
 
-def from_config(path):
+def read_config(path):
     path = Path(path).resolve(strict=True)
     with path.open("rb") as stream:
         raw = stream.read(65537)
@@ -86,13 +86,29 @@ def from_config(path):
         or set(config["peers"]) - {"nfp", "ncp"}
     ):
         raise ValueError("Invalid operator configuration")
+    return path, config
+
+
+def config_database(path):
+    path, config = read_config(path)
+    return (path.parent / config["database"]).resolve()
+
+
+def from_config(path):
+    path, config = read_config(path)
     peers = {}
     try:
         for name, binding in config["peers"].items():
             if type(binding) is not dict or set(binding) != {"command"}:
                 raise ValueError("Invalid peer binding")
             tools = (
-                {"nfp_capabilities", "nfp_market_data", "nfp_run", "nfp_run_status"}
+                {
+                    "nfp_capabilities",
+                    "nfp_market_data",
+                    "nfp_portfolio",
+                    "nfp_run",
+                    "nfp_run_status",
+                }
                 if name == "nfp"
                 else {"net_capabilities", "net_inspect", "net_execute"}
             )
@@ -222,8 +238,8 @@ def main():
         print(create_demo(args.output_dir))
         return 0
     # Exclusive lifetime lock protects one operator configuration from duplicate hosts.
-    lock = args.config.resolve().with_suffix(".os-lock")
-    fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    lock = StateLock(config_database(args.config))
+    lock.__enter__()
     controller, peers, server = None, {}, None
     try:
         controller, peers = from_config(args.config)
@@ -239,8 +255,7 @@ def main():
             controller.close()
         for peer in peers.values():
             peer.close()
-        os.close(fd)
-        lock.unlink()
+        lock.__exit__(None, None, None)
     return 0
 
 

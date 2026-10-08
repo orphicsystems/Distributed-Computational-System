@@ -1,6 +1,6 @@
 import hashlib
 import pytest
-from notations_os.control import Controller
+from notations_os.control import Controller, encode
 
 
 class Peer:
@@ -14,6 +14,10 @@ class Peer:
             raise TimeoutError("ambiguous")
         if tool == "nfp_run":
             return {
+                "schema": "nfp.peer-result.v1",
+                "request_sha256": hashlib.sha256(
+                    encode(arguments).encode()
+                ).hexdigest(),
                 "target": "nfp",
                 "request_id": arguments["request_id"],
                 "status": "completed",
@@ -163,7 +167,8 @@ def test_parallel_duplicate_requests_dispatch_once(tmp_path):
 
     with ThreadPoolExecutor(max_workers=2) as pool:
         results = list(pool.map(lambda _: call(), range(2)))
-    assert results[0] == results[1]
+    assert all(r["state"] in {"completed", "outcome_unknown"} for r in results)
+    assert os.get("same")["state"] == "completed"
     assert len(peer.calls) == 1
     os.close()
 
@@ -184,3 +189,28 @@ def test_refusal_retains_domain_evidence(tmp_path):
     assert result["state"] == "refused"
     assert result["result"]["reason"] == "not_bound"
     os.close()
+
+
+@pytest.mark.parametrize(
+    "change", [{"schema": "wrong"}, {"request_sha256": "0" * 64}, {"result": None}]
+)
+def test_completed_peer_evidence_must_bind_request_and_include_result(tmp_path, change):
+    peer = Peer()
+    original = peer.call
+
+    def call(tool, arguments):
+        result = original(tool, arguments)
+        result.update(change)
+        return result
+
+    peer.call = call
+    c = Controller({"nfp": peer}, tmp_path / "os.db")
+    try:
+        assert (
+            c.submit("nfp", "backtest", {"dataset": "market", "lookback": 2}, "r")[
+                "state"
+            ]
+            == "outcome_unknown"
+        )
+    finally:
+        c.close()

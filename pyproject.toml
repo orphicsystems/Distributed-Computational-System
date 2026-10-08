@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "notations-os"
-version = "0.1.0"
+version = "0.2.0"
 description = "Local interface and bounded orchestration for Notations peer systems"
 requires-python = ">=3.11"
 dependencies = []
@@ -14,6 +14,7 @@ dev = ["pytest==9.0.2", "ruff==0.14.0"]
 
 [project.scripts]
 notations-os = "notations_os.app:main"
+notations-os-mcp = "notations_os.mcp:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

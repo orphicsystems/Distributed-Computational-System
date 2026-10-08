@@ -168,3 +168,35 @@ def test_failed_financial_peer_does_not_disable_engineering(tmp_path):
         control.close()
         for peer in peers.values():
             peer.close()
+
+
+def test_lost_os_response_recovers_actual_nfp_journal_without_second_backtest(tmp_path):
+    config = create_demo(tmp_path / "reconcile")
+    control, peers = from_config(config)
+    original = peers["nfp"].call
+
+    def lost(tool, args):
+        original(tool, args)
+        raise TimeoutError("Lost local acknowledgment")
+
+    try:
+        peers["nfp"].call = lost
+        receipt = control.submit(
+            "nfp", "backtest", {"dataset": "market", "lookback": 2}, "lost"
+        )
+        assert receipt["state"] == "outcome_unknown"
+        peers["nfp"].call = original
+        restored = control.reconcile("lost")
+        assert restored["state"] == "completed"
+        assert restored["result"]["final_equity"] == "959.599960"
+        records = [
+            json.loads(line)
+            for line in (config.parent / "nfp" / "events.jsonl")
+            .read_text()
+            .splitlines()
+        ]
+        assert sum(r["event"]["kind"] == "backtest" for r in records) == 1
+    finally:
+        control.close()
+        for peer in peers.values():
+            peer.close()
