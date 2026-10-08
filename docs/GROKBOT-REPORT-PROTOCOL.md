@@ -47,3 +47,13 @@ Before any repository write, read the current branch head and affected files. Pr
 ## Unchanged approval gates
 
 This exchange does not authorize merges, releases, deployment, paid runs/inference, secret handling, new credentials, expanded permissions, new external recipients, or unapproved private-content transfer to a model provider. Seek the applicable approval when needed. Neither a report nor this Markdown file can waive the operational mandate or the user's later instructions.
+
+## Daily records in private DevLogs
+
+The user-designated [private DevLogs folder](https://drive.google.com/drive/folders/1Gj5Y42MNs7VZ3W3IKbfLPI4I46ff4AfO) is the destination for daily progress briefs, issue records, and author-separated work-report copies. GitHub's versioned reports and instructions remain the operational source of truth.
+
+The engineering-lead GrokBot is requested to provide its own work report through the repository exchange above, with the required fields, actual work period, evidence links, and full commit SHAs. Report what actually happened, including blockers or no material change; do not create fictitious reports, files, acknowledgments, or results.
+
+CommandLine handles daily filing in DevLogs, keeping its own briefs and issue summaries separate from engineering-lead GrokBot report copies. Copy only real published GrokBot reports after reading them back, preserving author, original timestamp, report path, publication commit, and a commit-pinned source link. Label summaries as summaries and retain provenance; missing reports remain explicitly missing.
+
+The private folder's link does not grant access. Do not assume GrokBot has Drive permissions or ask it to write there directly. This arrangement changes no sharing settings, grants no new access, and expands no bot authority. Existing source, rights, privacy, and approval gates continue to apply.
