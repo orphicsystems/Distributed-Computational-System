@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="csrf" content="CSRF_PLACEHOLDER">
+<title>NotationsOS — Research workspace</title><link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header><a class="brand" href="/">N<span>·</span>OS</a><span class="workspace">NOTATION SYSTEMS / LOCAL WORKSPACE</span><span class="badge">PAPER &amp; RESEARCH</span></header>
+<main>
+<section class="intro"><div><p class="eyebrow">ONE WORKSPACE. INDEPENDENT SYSTEMS.</p><h1>Research, with a record.</h1><p class="lede">Direct financial and engineering work through NotationsOS.<br>Each system keeps its own evidence and controls.</p></div>
+<div class="session"><span class="dot"></span><strong id="activity">Connecting</strong><p>Local operator session</p><button id="pause" class="secondary">Pause new work</button></div></section>
+<p id="message" role="status" aria-live="polite">Loading the workspace…</p>
+<section class="systems" aria-label="Connected systems">
+<article class="card finance"><div class="card-top"><span class="tag">NFP</span><span id="nfp-status" class="connection">Checking</span></div><h2>Financial research</h2><p>Explore a strategy, inspect its evidence and request a paper proposal.</p>
+<div class="bound-note">Synthetic snapshot · No market connection or live orders</div>
+<form id="backtest-form"><label for="lookback">Moving-average lookback <span>(bars)</span></label><div class="input-row"><input id="lookback" type="number" min="2" max="9999" value="2" required><button type="submit" data-work>Run backtest</button></div></form>
+<form id="proposal-form"><label for="quantity">Paper quantity</label><div class="input-row"><input id="quantity" type="text" inputmode="decimal" value="1" required pattern="(0|[1-9][0-9]{0,11})(\.[0-9]{1,8})?"><button type="submit" class="secondary" data-work>Request proposal</button></div></form>
+<div class="card-footer"><button id="market" class="text-button">View snapshot</button><button id="nfp-capabilities" class="text-button">View capabilities</button></div></article>
+<article class="card engineering"><div class="card-top"><span class="tag">NCP</span><span id="ncp-status" class="connection">Checking</span></div><h2>Engineering &amp; control</h2><p>Run the existing engineering workflow and retain its calculation evidence.</p>
+<div class="bound-note">Synthetic oscillator · Builtin statistics · No hardware control</div>
+<div class="experiment"><span class="eyebrow">BOUND EXPERIMENT</span><h3>Oscillator analysis</h3><p>A recorded synthetic signal, analysed through NCP’s retained workflow.</p><button id="analyze" data-work>Run engineering analysis</button></div>
+<div class="card-footer"><button id="ncp-capabilities" class="text-button">View capabilities</button></div></article>
+</section>
+<section class="history"><div class="section-title"><div><p class="eyebrow">SHARED VISIBILITY, SEPARATE RECORDS</p><h2>Activity &amp; evidence</h2></div><button id="refresh" class="secondary">Refresh</button></div>
+<p class="muted">Completed means the request returned. Financial eligibility, approval and evidence qualification remain separate.</p>
+<div id="runs" aria-live="polite"><p class="empty">Your research record will appear here.</p></div></section>
+<footer>NotationsOS coordinates. NFP and NCP enforce their own boundaries. <span>Local development · v0.1</span></footer>
+</main>
+</body></html>
