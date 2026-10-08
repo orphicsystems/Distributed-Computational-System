@@ -1,0 +1,24 @@
+{
+  "name": "notations-os-agent",
+  "version": "0.3.0",
+  "description": "Agent interface to operator-bound NFP paper research and NCP engineering evidence.",
+  "author": {
+    "name": "Notation Systems"
+  },
+  "repository": "https://github.com/atomtrapping/Notations-Operating-System",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "NotationsOS",
+    "shortDescription": "Financial research and engineering through your agent.",
+    "longDescription": "Use independently governed NFP and NCP peers through explicitly granted MCP tools. Paper research only; no live trading, transfers, deployment or hardware control.",
+    "developerName": "Notation Systems",
+    "category": "Productivity",
+    "capabilities": [],
+    "defaultPrompt": [
+      "Inspect the research systems and their current limits.",
+      "Backtest the bound market snapshot and explain its limitations.",
+      "Summarize retained engineering and financial evidence."
+    ]
+  }
+}

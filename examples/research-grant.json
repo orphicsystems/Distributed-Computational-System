@@ -1,0 +1,26 @@
+{
+  "schema": "notations-os.grant.v1",
+  "principal": "notations-research-agent",
+  "systems": [
+    "nfp",
+    "ncp"
+  ],
+  "tools": [
+    "os_capabilities",
+    "os_status",
+    "os_runs",
+    "os_run_status",
+    "os_reconcile",
+    "os_nfp_capabilities",
+    "os_nfp_market_data",
+    "os_nfp_backtest",
+    "os_nfp_evaluate",
+    "os_nfp_propose",
+    "os_nfp_gate",
+    "os_nfp_portfolio",
+    "os_nfp_cancel",
+    "os_ncp_capabilities",
+    "os_ncp_inspect",
+    "os_ncp_analyze"
+  ]
+}

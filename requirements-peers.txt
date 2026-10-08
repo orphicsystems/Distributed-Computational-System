@@ -1,0 +1,2 @@
+# Peer source pins verified for this local development increment.
+notations-financial-protocol[ncp] @ git+https://github.com/atomtrapping/Notations-Financial-Protocol.git@505d4c8df1fe1d027c18fef44c98634489da0352
