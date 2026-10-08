@@ -135,6 +135,7 @@ def test_mcp_client_process_routes_both_peers_without_terminal_interaction(
         "os_capabilities",
         "os_status",
         "os_nfp_backtest",
+        "os_nfp_evaluate",
         "os_nfp_propose",
         "os_nfp_gate",
         "os_nfp_portfolio",
@@ -188,6 +189,20 @@ def test_mcp_client_process_routes_both_peers_without_terminal_interaction(
             {"request_id": "finance", "dataset": "market", "lookback": 2},
         )
         assert result["final_equity"] == "959.599960"
+        evaluation_args = dict(
+            request_id="evaluation",
+            dataset="market",
+            lookback=2,
+            evaluation_start=2,
+            window_bars=2,
+            fee_bps=10,
+            slippage_bps=10,
+            research_cost="3",
+        )
+        evaluation = completed("os_nfp_evaluate", evaluation_args)
+        assert evaluation["schema"] == "nfp.evaluation.v1"
+        assert len(evaluation["windows"]) == 2
+        assert completed("os_nfp_evaluate", evaluation_args) == evaluation
         proposal = completed(
             "os_nfp_propose",
             {"request_id": "proposal", "dataset": "market", "quantity": "1"},
@@ -221,6 +236,19 @@ def test_mcp_client_process_routes_both_peers_without_terminal_interaction(
     )
     try:
         assert client.call("os_status", {})["data"]["paused"]
+        assert (
+            client.call("os_run_status", {"request_id": "evaluation"})["data"][
+                "receipt"
+            ]["result"]
+            == evaluation
+        )
+        records = [
+            json.loads(line)
+            for line in (config.parent / "nfp" / "events.jsonl")
+            .read_text()
+            .splitlines()
+        ]
+        assert sum(r["event"]["kind"] == "evaluation" for r in records) == 1
         assert (
             client.call("os_run_status", {"request_id": "finance"})["data"]["receipt"][
                 "state"
@@ -278,5 +306,40 @@ def test_every_checked_in_research_grant_tool_has_complete_schema(tmp_path):
             result = host.call(tool["name"], {"unexpected": True})
             assert result["status"] == "refused"
             assert host.mcp_result(tool["name"], result)["isError"]
+    finally:
+        c.close()
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("fee_bps", True),
+        ("window_bars", 0),
+        ("evaluation_start", 1),
+        ("research_cost", "-1"),
+    ],
+)
+def test_evaluation_grant_and_boundary(tmp_path, field, value):
+    c = Controller({"nfp": Peer()}, tmp_path / "os.db")
+    args = dict(
+        dataset="market",
+        lookback=2,
+        evaluation_start=2,
+        window_bars=2,
+        fee_bps=10,
+        slippage_bps=10,
+        research_cost="3",
+        request_id="eval",
+    )
+    try:
+        assert host(c).call("os_nfp_evaluate", args)["status"] == "refused"
+        h = host(c, ["os_nfp_evaluate", "os_run_status"])
+        tool = next(t for t in h.descriptions() if t["name"] == "os_nfp_evaluate")
+        assert set(tool["inputSchema"]["required"]) == set(args)
+        assert (
+            h.call("os_nfp_evaluate", dict(args, **{field: value}))["status"]
+            == "refused"
+        )
+        assert not c.peers["nfp"].calls
     finally:
         c.close()

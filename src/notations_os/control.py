@@ -13,6 +13,19 @@ ROUTES = {
         "capabilities": ("nfp_capabilities", set(), True),
         "market_data": ("nfp_market_data", {"dataset"}, True),
         "backtest": ("nfp_backtest", {"dataset", "lookback"}, False),
+        "evaluate": (
+            "nfp_evaluate",
+            {
+                "dataset",
+                "lookback",
+                "evaluation_start",
+                "window_bars",
+                "fee_bps",
+                "slippage_bps",
+                "research_cost",
+            },
+            False,
+        ),
         "propose": ("nfp_propose", {"dataset", "quantity"}, False),
         "gate": ("nfp_gate", {"proposal_id"}, False),
         "portfolio": ("nfp_portfolio", set(), True),
@@ -164,10 +177,24 @@ class Controller:
         if type(arguments) is not dict or set(arguments) != fields:
             raise ValueError("Unexpected or missing arguments")
         for key, value in arguments.items():
-            if key == "lookback":
-                if type(value) is not int or not 2 <= value <= 9999:
-                    raise ValueError("Lookback must be 2..9999")
-            elif key == "quantity":
+            if key in {
+                "lookback",
+                "evaluation_start",
+                "window_bars",
+                "fee_bps",
+                "slippage_bps",
+            }:
+                limits = {
+                    "lookback": (2, 9999),
+                    "evaluation_start": (2, 9999),
+                    "window_bars": (1, 10000),
+                    "fee_bps": (0, 1000),
+                    "slippage_bps": (0, 1000),
+                }
+                low, high = limits[key]
+                if type(value) is not int or not low <= value <= high:
+                    raise ValueError("Invalid bounded research parameter: " + key)
+            elif key in {"quantity", "research_cost"}:
                 if type(value) is not str or not re.fullmatch(
                     r"(0|[1-9][0-9]{0,11})(\.[0-9]{1,8})?", value
                 ):

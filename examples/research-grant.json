@@ -14,6 +14,7 @@
     "os_nfp_capabilities",
     "os_nfp_market_data",
     "os_nfp_backtest",
+    "os_nfp_evaluate",
     "os_nfp_propose",
     "os_nfp_gate",
     "os_nfp_portfolio",

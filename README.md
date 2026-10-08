@@ -11,7 +11,7 @@ flowchart TD
     OS --> NCP[NCP engineering and control]
 ```
 
-The 0.2 candidate adds explicit agent grants, strict input/output tool contracts,
+The 0.3 candidate adds cost-aware chronological financial evaluation alongside explicit agent grants, strict input/output tool contracts,
 background domain work, retained request identities, paginated evidence,
 matched NFP recovery, and persistent paper reservations. A slow NFP call cannot
 block MCP pause/status or independent NCP work. No tool grants approval, submits

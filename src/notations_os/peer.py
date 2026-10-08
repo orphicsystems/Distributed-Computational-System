@@ -60,7 +60,7 @@ class StdioPeer:
                 {
                     "protocolVersion": "2025-11-25",
                     "capabilities": {},
-                    "clientInfo": {"name": "notations-os", "version": "0.1.0"},
+                    "clientInfo": {"name": "notations-os", "version": "0.3.0"},
                 },
             )
             if hello.get("protocolVersion") not in {"2025-11-25", "2025-06-18"}:

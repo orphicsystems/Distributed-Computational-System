@@ -1,6 +1,6 @@
 {
   "name": "notations-os-agent",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Agent interface to operator-bound NFP paper research and NCP engineering evidence.",
   "author": {
     "name": "Notation Systems"

@@ -49,3 +49,13 @@ No sustained load/soak, external security review, remote multi-user identity,
 real-market feed/entitlement test, live account reconciliation, exchange execution,
 economic strategy validation or physical qualification is claimed.
 The CLI is an installation/host launch mechanism; MCP is the daily agent interface.
+
+
+## 0.3 library-informed evaluation increment
+
+Local Windows/Python 3.12.13: 44 full-suite tests, including the new
+chronological comparison and MCP boundaries. NFP retains exact inputs and
+assumptions; OS tests exercise real installed processes, retries and restart
+retrieval without duplicate evaluation. Ruff formatting and lint checks pass.
+This is local implementation evidence, not independent strategy validation.
+Hosted runner qualification and point-in-time data remain separate release gaps.

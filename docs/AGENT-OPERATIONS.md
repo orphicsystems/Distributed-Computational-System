@@ -42,7 +42,7 @@ Configuration belongs to the operator, not model-supplied tool arguments.
 | os_run_status | Retained receipt and volatile in_flight flag |
 | os_reconcile | NFP status lookup bound to exact saved request hash; never redispatch |
 | os_nfp_capabilities / market_data / portfolio | Bound snapshots and pending reservations |
-| os_nfp_backtest / propose / gate / cancel | Research and guarded paper proposal lifecycle |
+| os_nfp_backtest / evaluate / propose / gate / cancel | Research and guarded paper proposal lifecycle |
 | os_ncp_capabilities / inspect / analyze | Existing NCP engineering host |
 | os_pause | Explicit global admission pause/resume; optional operator grant |
 
@@ -84,3 +84,17 @@ revocation, quotas and security review.
 
 Protocol references: [stdio transport](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports)
 and [tool contracts](https://modelcontextprotocol.io/specification/2025-11-25/server/tools).
+
+
+## Cost-aware evaluation
+
+With an explicit `os_nfp_evaluate` grant, an agent supplies dataset, fixed lookback,
+evaluation_start (zero-based bar index), window_bars, fee_bps, slippage_bps,
+research_cost (quote amount per independent window), and request_id. Discover the
+bound data first. Do not infer venue fees or pretend the overhead is measured billing.
+Report strategy versus passive and cash, dates, assumptions and all limitations.
+Periods are designated evaluation windows, not verified unseen holdouts.
+Every window restarts with 1000 quote cash; do not compound their returns.
+No evaluation result approves a proposal. Preserve all attempted comparisons, including
+negative results, in retained history. Use separate request IDs for intentional new cost
+scenarios, while retaining the same ID when recovering the same operation.

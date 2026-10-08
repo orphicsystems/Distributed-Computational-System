@@ -17,6 +17,14 @@ FIELDS = {
     "graph": ID,
     "request_id": ID,
     "lookback": {"type": "integer", "minimum": 2, "maximum": 9999},
+    "evaluation_start": {"type": "integer", "minimum": 2, "maximum": 9999},
+    "window_bars": {"type": "integer", "minimum": 1, "maximum": 10000},
+    "fee_bps": {"type": "integer", "minimum": 0, "maximum": 1000},
+    "slippage_bps": {"type": "integer", "minimum": 0, "maximum": 1000},
+    "research_cost": {
+        "type": "string",
+        "pattern": r"^(0|[1-9][0-9]{0,11})(\.[0-9]{1,8})?$",
+    },
     "quantity": {"type": "string", "pattern": r"^(0|[1-9][0-9]{0,11})(\.[0-9]{1,8})?$"},
 }
 
@@ -67,6 +75,7 @@ DOMAIN = {
 DETAIL = {
     "capabilities": "Inspect the peer's bound dataset/source aliases and policy.",
     "market_data": "Inspect one operator-bound normalized snapshot and its provenance.",
+    "evaluate": "Compare fixed-lookback research with one-unit buy-and-hold and cash over independent chronological windows. Costs are explicit assumptions; no verified unseen holdout or approval.",
     "backtest": "Run a historical paper simulation. Results are not forecasts.",
     "propose": "Reserve risk budget for a buy proposal; no order, fill or approval is created.",
     "gate": "Recheck a proposal's risk, reservation and approval status. Cannot grant approval.",
@@ -225,7 +234,7 @@ class AgentHost:
         if name == "os_capabilities":
             return {
                 "application": "NotationsOS",
-                "version": "0.2.0",
+                "version": "0.3.0",
                 "transport": "NCP MCP stdio",
                 "principal": self.principal,
                 "systems": sorted(self.systems),
