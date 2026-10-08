@@ -1,0 +1,53 @@
+name: Manual xAI access check
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  models:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Authenticate to model catalog only (no inference)
+        env:
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+        shell: python
+        run: |
+          import json
+          import os
+          import urllib.error
+          import urllib.request
+
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+
+          key = os.environ.get("XAI_API_KEY", "")
+          if not key:
+              raise SystemExit("Access not verified: repository secret is unavailable.")
+          request = urllib.request.Request(
+              "https://api.x.ai/v1/models",
+              headers={"Authorization": "Bearer " + key},
+              method="GET",
+          )
+          opener = urllib.request.build_opener(
+              urllib.request.ProxyHandler({}), NoRedirect()
+          )
+          try:
+              with opener.open(request, timeout=20) as response:
+                  if response.status != 200:
+                      raise ValueError("Unexpected status")
+                  body = response.read(1048577)
+              if len(body) > 1048576:
+                  raise ValueError("Response too large")
+              data = json.loads(body)
+              if data.get("object") != "list" or not isinstance(data.get("data"), list):
+                  raise ValueError("Unexpected catalog response")
+              if not data["data"]:
+                  raise ValueError("No accessible models")
+              if not all(isinstance(m, dict) and isinstance(m.get("id"), str)
+                         and m["id"] for m in data["data"]):
+                  raise ValueError("Invalid model entry")
+          except Exception:
+              raise SystemExit("Access not verified: catalog request failed; no automatic retry.") from None
+          print("xAI credential/API catalog access verified. GrokBot inference remains unverified.")
