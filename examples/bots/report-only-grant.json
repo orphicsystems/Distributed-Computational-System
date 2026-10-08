@@ -1,0 +1,12 @@
+{
+  "schema": "notations-os.grant.v1",
+  "principal": "grok-report-only",
+  "systems": ["ncp"],
+  "tools": [
+    "os_capabilities",
+    "os_status",
+    "os_run_status",
+    "os_ncp_capabilities",
+    "os_ncp_inspect"
+  ]
+}

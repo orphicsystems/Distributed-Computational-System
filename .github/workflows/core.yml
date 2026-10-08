@@ -23,3 +23,5 @@ jobs:
       - run: python -m ruff format --check src tests
       - name: Core only (full private-peer integration is a separate release gate)
         run: python -m pytest tests/test_control.py tests/test_resilience.py tests/test_recovery.py tests/test_agent.py -k "not mcp_client_process" -q
+      - name: Offline bot configuration contracts (no API calls)
+        run: python -m unittest discover -s tests -p test_bot_configuration.py -v
